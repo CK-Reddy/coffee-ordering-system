@@ -10,7 +10,7 @@ import com.coffee.ordering.menu.entity.ItemOption;
 import com.coffee.ordering.menu.entity.MenuItem;
 import com.coffee.ordering.menu.repository.ItemOptionRepository;
 import com.coffee.ordering.menu.repository.MenuItemRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import com.coffee.ordering.common.ResourceNotFoundException;
 
@@ -77,4 +77,19 @@ public class CartService {
         Cart savedCart = cartRepository.save(cart);
         return  cartMapper.toResponse(savedCart);
      }
+
+     @Transactional
+    public CartResponse createCart(){
+        Cart cart = new Cart();
+        Cart savedCart = cartRepository.save(cart);
+        return cartMapper.toResponse(savedCart);
+     }
+
+     @Transactional (readOnly = true)
+        public CartResponse getCart(Long cartId) {
+            Cart cart = cartRepository.findById(cartId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Cart not found: " + cartId));
+            return cartMapper.toResponse(cart);
+         }
+
 }
