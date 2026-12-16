@@ -79,7 +79,7 @@ public class CartService {
      }
 
      @Transactional
-    public CartResponse createCart(){
+     public CartResponse createCart(){
         Cart cart = new Cart();
         Cart savedCart = cartRepository.save(cart);
         return cartMapper.toResponse(savedCart);
@@ -91,5 +91,26 @@ public class CartService {
                     .orElseThrow(()-> new ResourceNotFoundException("Cart not found: " + cartId));
             return cartMapper.toResponse(cart);
          }
+
+         @Transactional
+         public CartResponse removeLine(Long cartId, Long lineId) {
+        Cart cart = cartRepository.findById(cartId)
+                .orElseThrow(()-> new ResourceNotFoundException("Cart not found: " + cartId));
+
+        CartLine lineToRemove = null;
+        for(CartLine line : cart.getLines()){
+            if(line.getId().equals(lineId)){
+                lineToRemove = line;
+                break;
+            }
+        }
+        if(lineToRemove == null){
+            throw new ResourceNotFoundException("Cart line not found: " + lineId);
+        }
+
+        cart.getLines().remove(lineToRemove);
+        Cart savedCart = cartRepository.save(cart);
+        return cartMapper.toResponse(savedCart);
+    }
 
 }
