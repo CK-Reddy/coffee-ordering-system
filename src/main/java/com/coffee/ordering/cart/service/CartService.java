@@ -50,7 +50,7 @@ public class CartService {
 
         for(ItemOption option : foundOptions){
             if(!option.getMenuItem().getId().equals(menuItem.getId())){
-                throw new IllegalArgumentException("Option " + option.getId() + "does not belong to menu item" + menuItem.getId());
+                throw new IllegalArgumentException("Option " + option.getId() + "does not belong to menu item " + menuItem.getId());
             }
         }
 
