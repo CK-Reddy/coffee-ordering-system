@@ -5,4 +5,4 @@ import jakarta.validation.constraints.NotNull;
 
 public record PlaceOrderRequest(
         @NotNull Long cartId,
-        @NotBlank String idempotency) {}
+        @NotBlank String idempotencyKey) {}
