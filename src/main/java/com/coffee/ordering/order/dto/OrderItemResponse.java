@@ -1,4 +1,4 @@
-package com.coffee.ordering.cart.dto;
+package com.coffee.ordering.order.dto;
 
 import java.math.BigDecimal;
 import java.util.List;
