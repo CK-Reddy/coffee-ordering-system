@@ -6,11 +6,14 @@ import com.coffee.ordering.common.ResourceNotFoundException;
 import com.coffee.ordering.order.dto.OrderResponse;
 import com.coffee.ordering.order.dto.PlaceOrderRequest;
 import com.coffee.ordering.order.entity.Order;
+import com.coffee.ordering.order.entity.OrderStatus;
 import com.coffee.ordering.order.mapper.OrderMapper;
 import com.coffee.ordering.order.repository.OrderRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class OrderService {
 
@@ -49,5 +52,36 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(()-> new ResourceNotFoundException("Order not found with id "+ orderId));
         return orderMapper.toResponse(order);
+    }
+
+    @Transactional
+    public OrderResponse updateStatus(Long orderId, OrderStatus target){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(()-> new ResourceNotFoundException("Order not found " + orderId));
+
+        assertTransitionAllowed(order.getStatus(), target);
+
+        if(target == OrderStatus.READY){
+            order.setPickupCode(String.format("%04d", ThreadLocalRandom.current().nextInt(10000)));
+        }
+        order.setStatus(target);
+        Order saved = orderRepository.save(order);
+        return orderMapper.toResponse(saved);
+    }
+
+    private void assertTransitionAllowed(OrderStatus current, OrderStatus target){
+        boolean allowed = switch(current){
+            case PLACED -> target == OrderStatus.PAID || target == OrderStatus.CANCELLED;
+            case PAID -> target == OrderStatus.PREPARING || target == OrderStatus.CANCELLED;
+            case PREPARING -> target == OrderStatus.READY || target == OrderStatus.CANCELLED;
+            case READY -> target == OrderStatus.COMPLETED;
+            case COMPLETED, CANCELLED -> false;
+
+        };
+        if(!allowed){
+            throw new IllegalStateException(
+                    "Cannot change order status from " + current + "to " + target
+            );
+        }
     }
 }
