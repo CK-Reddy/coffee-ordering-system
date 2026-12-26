@@ -10,11 +10,13 @@ import com.coffee.ordering.order.entity.OrderStatus;
 import com.coffee.ordering.order.mapper.OrderMapper;
 import com.coffee.ordering.order.repository.OrderRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
+@Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
@@ -80,7 +82,7 @@ public class OrderService {
         };
         if(!allowed){
             throw new IllegalStateException(
-                    "Cannot change order status from " + current + "to " + target
+                    "Cannot change order status from " + current + " to " + target
             );
         }
     }

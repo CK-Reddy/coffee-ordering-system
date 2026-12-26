@@ -73,7 +73,7 @@ public class OrderMapper {
                 item.getId(),
                 item.getMenuItemId(),
                 item.getItemName(),
-                item.getOptionNames(),
+                new ArrayList<>(item.getOptionNames()),
                 item.getUnitPrice(),
                 item.getQuantity(),
                 item.getLineTotal()
