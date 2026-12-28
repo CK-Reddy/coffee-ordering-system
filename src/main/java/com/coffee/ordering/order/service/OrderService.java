@@ -2,6 +2,7 @@ package com.coffee.ordering.order.service;
 
 import com.coffee.ordering.cart.entity.Cart;
 import com.coffee.ordering.cart.repository.CartRepository;
+import com.coffee.ordering.common.PageResponse;
 import com.coffee.ordering.common.ResourceNotFoundException;
 import com.coffee.ordering.order.dto.OrderResponse;
 import com.coffee.ordering.order.dto.PlaceOrderRequest;
@@ -10,9 +11,11 @@ import com.coffee.ordering.order.entity.OrderStatus;
 import com.coffee.ordering.order.mapper.OrderMapper;
 import com.coffee.ordering.order.repository.OrderRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -85,5 +88,12 @@ public class OrderService {
                     "Cannot change order status from " + current + " to " + target
             );
         }
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> getOrders(Pageable pageable){
+        Page<Order> orders = orderRepository.findAll(pageable);
+        Page<OrderResponse> responses = orders.map(orderMapper::toResponse);
+        return PageResponse.from(responses);
     }
 }

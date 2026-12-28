@@ -1,4 +1,5 @@
 package com.coffee.ordering.menu.service;
+import com.coffee.ordering.common.PageResponse;
 import com.coffee.ordering.menu.dto.CategoryResponse;
 import com.coffee.ordering.menu.dto.CreateCategoryRequest;
 import com.coffee.ordering.menu.dto.CreateItemRequest;
@@ -14,10 +15,13 @@ import com.coffee.ordering.menu.entity.MenuItem;
 import com.coffee.ordering.menu.repository.MenuCategoryRepository;
 import com.coffee.ordering.menu.repository.MenuItemRepository;
 import com.coffee.ordering.menu.repository.ItemOptionRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.data.domain.Pageable;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.ArrayList;
@@ -98,4 +102,9 @@ public class MenuService {
         return mapper.toResponse(item);
     }
 
+    @Transactional(readOnly = true)
+    public PageResponse<MenuItemResponse> getItems(Long categoryId, Pageable pageable){
+        Page<MenuItem> items = (categoryId == null) ? itemRepository.findAll(pageable):itemRepository.findByCategoryId(categoryId, pageable);
+        return PageResponse.from(items.map(mapper::toResponse));
+    }
 }
