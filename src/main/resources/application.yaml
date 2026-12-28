@@ -1,9 +1,12 @@
 spring:
   application:
     name: coffee-ordering-system
+  datasource:
+    url: jdbc:postgresql://localhost:5432/coffee
+    username: coffee
+    password: coffee
   jpa:
     open-in-view: false
     show-sql: true
-  h2:
-    console:
-      enabled: true
+    hibernate:
+      ddl-auto: validate

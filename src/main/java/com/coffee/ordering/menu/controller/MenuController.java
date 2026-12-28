@@ -1,11 +1,10 @@
 package com.coffee.ordering.menu.controller;
+import com.coffee.ordering.common.PageResponse;
 import com.coffee.ordering.menu.service.MenuService;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
@@ -53,4 +52,12 @@ public class MenuController {
             @Valid @RequestBody CreateOptionRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(menuService.createOption(request));
     }
+
+    @GetMapping("/items")
+    public ResponseEntity<PageResponse<MenuItemResponse>> getItems(
+            @RequestParam(required=false) Long categoryId,
+            @PageableDefault(size = 10, sort = "name", direction = Sort.Direction.ASC) Pageable pageable){
+        return ResponseEntity.ok(menuService.getItems(categoryId, pageable));
+    }
+
 }
