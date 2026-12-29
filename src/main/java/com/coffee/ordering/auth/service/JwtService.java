@@ -3,6 +3,7 @@ package com.coffee.ordering.auth.service;
 import com.coffee.ordering.auth.dto.LoginRequest;
 import com.coffee.ordering.auth.dto.LoginResponse;
 import com.coffee.ordering.user.entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -33,5 +34,13 @@ public class JwtService {
                 .expiration(expiry)
                 .signWith(key)
                 .compact();
+    }
+
+    public Claims parseToken(String token){
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
