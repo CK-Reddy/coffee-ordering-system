@@ -1,5 +1,7 @@
 package com.coffee.ordering.auth.controller;
 
+import com.coffee.ordering.auth.dto.LoginRequest;
+import com.coffee.ordering.auth.dto.LoginResponse;
 import com.coffee.ordering.auth.dto.RegisterRequest;
 import com.coffee.ordering.auth.dto.UserResponse;
 import com.coffee.ordering.auth.service.AuthService;
@@ -24,5 +26,11 @@ public class AuthController {
     public ResponseEntity<UserResponse> register(
             @Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request){
+        return ResponseEntity.ok(authService.login(request));
     }
 }
