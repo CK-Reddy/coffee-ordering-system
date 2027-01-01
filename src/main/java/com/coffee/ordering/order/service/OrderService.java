@@ -10,9 +10,14 @@ import com.coffee.ordering.order.entity.Order;
 import com.coffee.ordering.order.entity.OrderStatus;
 import com.coffee.ordering.order.mapper.OrderMapper;
 import com.coffee.ordering.order.repository.OrderRepository;
+import com.coffee.ordering.payment.entity.Payment;
+import com.coffee.ordering.payment.entity.PaymentStatus;
+import com.coffee.ordering.payment.repository.PaymentRepository;
 import com.coffee.ordering.user.entity.User;
 import com.coffee.ordering.user.repository.UserRepository;
-import jakarta.persistence.EntityNotFoundException;
+import com.stripe.exception.StripeException;
+import com.stripe.model.Refund;
+import com.stripe.param.RefundCreateParams;
 import org.springframework.data.domain.Page;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -31,12 +36,14 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final OrderMapper orderMapper;
     private final UserRepository userRepository;
+    private final PaymentRepository paymentRepository;
 
-    public OrderService(OrderRepository  orderRepository, CartRepository cartRepository, OrderMapper orderMapper, UserRepository userRepository){
+    public OrderService(OrderRepository  orderRepository, CartRepository cartRepository, OrderMapper orderMapper, UserRepository userRepository, PaymentRepository paymentRepository){
         this.orderRepository = orderRepository;
         this.cartRepository = cartRepository;
         this.orderMapper = orderMapper;
         this.userRepository = userRepository;
+        this.paymentRepository = paymentRepository;
     }
 
     private Long currentUserId(){
@@ -103,6 +110,19 @@ public class OrderService {
 
         if(target == OrderStatus.READY){
             order.setPickupCode(String.format("%04d", ThreadLocalRandom.current().nextInt(10000)));
+        }
+        if(order.getStatus() == OrderStatus.PAID && target == OrderStatus.CANCELLED ){
+            Payment payment = paymentRepository.findByOrderIdAndStatus(order.getId(), PaymentStatus.SUCCEEDED)
+                    .orElseThrow(()-> new IllegalStateException("Paid order has no successful payment"));
+            try {
+                RefundCreateParams params = RefundCreateParams.builder()
+                        .setPaymentIntent(payment.getStripePaymentIntentId())
+                        .build();
+                Refund.create(params);
+            } catch (StripeException e) {
+                throw new IllegalStateException("Refund failed");
+            }
+            payment.setStatus(PaymentStatus.REFUNDED);
         }
         order.setStatus(target);
         Order saved = orderRepository.save(order);
