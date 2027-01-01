@@ -28,7 +28,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(new HttpStatusAccessDeniedHandler(HttpStatus.FORBIDDEN)))
                 .sessionManagement(session->session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth->auth.requestMatchers("/api/auth/**").permitAll().requestMatchers("/error").permitAll().requestMatchers(HttpMethod.POST, "/admin/menu/**").hasRole("ADMIN").requestMatchers(HttpMethod.PATCH, "/admin/menu/**").hasRole("ADMIN").anyRequest().authenticated())
+                .authorizeHttpRequests(auth->auth.requestMatchers("/api/auth/**").permitAll().requestMatchers("/error").permitAll().requestMatchers("/api/payments/webhook").permitAll().requestMatchers(HttpMethod.POST, "/admin/menu/**").hasRole("ADMIN").requestMatchers(HttpMethod.PATCH, "/admin/menu/**").hasRole("ADMIN").anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

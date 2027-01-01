@@ -63,6 +63,10 @@ public class PaymentService {
                     .setAmount(amountInCents)
                     .setCurrency("usd")
                     .putMetadata("order_id", orderId.toString())
+                    .setAutomaticPaymentMethods(
+                            PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
+                                    .setEnabled(true)
+                                    .setAllowRedirects(PaymentIntentCreateParams.AutomaticPaymentMethods.AllowRedirects.NEVER).build())
                     .build();
              intent = PaymentIntent.create(params);
         } catch (StripeException e){
@@ -78,5 +82,28 @@ public class PaymentService {
         Payment saved = paymentRepository.save(payment);
 
         return new PaymentResponse(saved.getId(), orderId, intent.getClientSecret(), saved.getAmount(), saved.getStatus());
+    }
+
+    @Transactional
+    public void handlePaymentSucceeded(String paymentIntentId){
+        Payment payment = paymentRepository.findByStripePaymentIntentId(paymentIntentId)
+                .orElseThrow(()-> new ResourceNotFoundException("Payment not found for intent " + paymentIntentId));
+
+        if(payment.getStatus() == PaymentStatus.SUCCEEDED) {
+            return;
+        }
+        payment.setStatus(PaymentStatus.SUCCEEDED);
+        payment.getOrder().setStatus(OrderStatus.PAID);
+    }
+
+    @Transactional
+    public void handlePaymentFailed(String paymentIntentId){
+        Payment payment = paymentRepository.findByStripePaymentIntentId(paymentIntentId)
+                .orElseThrow(()-> new ResourceNotFoundException("Payment not found for intent " + paymentIntentId));
+
+        if(payment.getStatus() == PaymentStatus.FAILED){
+            return;
+        }
+        payment.setStatus(PaymentStatus.FAILED);
     }
 }
